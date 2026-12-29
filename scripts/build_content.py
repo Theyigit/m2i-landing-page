@@ -47,6 +47,15 @@ TITLE_FIXES = {
     "1-premove": "Getting a passport",
 }
 
+# Slugs that carried a year. The page shows the current year through the {year}
+# token, so its address must not name one. astro.config.mjs redirects the old
+# addresses.
+SLUG_FIXES = {
+    "leap-card-fares-2026": "leap-card-fares",
+    "minimum-wage-ireland-2026": "minimum-wage-ireland",
+    "ireland-immigration-statistics-2026": "ireland-immigration-statistics",
+}
+
 # The app's profile filters, in words a website reader understands.
 AUDIENCE = {
     "usCitizen": "US citizens",
@@ -125,7 +134,8 @@ def clean_href(href: str) -> str:
         q = parse_qs(urlparse(href).query).get("q")
         if q:
             href = q[0]
-    return href.strip()
+    # The site is HTTPS; official sources all answer on it too.
+    return re.sub(r"^http://", "https://", href.strip())
 
 
 def norm_text(s: str) -> str:
@@ -221,6 +231,10 @@ class Renderer:
         if out_tag == "p" and re.fullmatch(r"<strong>[^<]{3,80}</strong>", inner):
             out_tag = "h3"
             inner = inner[8:-9]
+        # A heading and its text typed as one heading: keep the first line as the heading.
+        if out_tag != "p" and "<br><br>" in inner:
+            head, text = inner.split("<br><br>", 1)
+            return ("heading", f"<{out_tag}>{head}</{out_tag}>\n<p>{text}</p>", norm_text(node.text()))
         kind = "heading" if out_tag != "p" else "p"
         return (kind, f"<{out_tag}>{inner}</{out_tag}>", norm_text(node.text()))
 
@@ -301,7 +315,7 @@ def slugify(stem: str) -> str:
     s = re.sub(r"^\d+-", "", stem)
     s = s.replace(".", "").replace("_", "-").replace(" ", "-").lower()
     s = re.sub(r"-+", "-", s).strip("-")
-    return s
+    return SLUG_FIXES.get(s, s)
 
 
 def load_catalogue() -> list[dict]:

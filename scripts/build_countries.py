@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE / "countries"))
 from facts import COUNTRIES, REGIONS  # noqa: E402
 
 OUT = HERE.parent / "src/data/country-guides.json"
+TEMPLATES_OUT = HERE.parent / "src/data/country-templates.json"
 PROSE = json.loads((HERE / "countries/prose.json").read_text(encoding="utf-8"))
 APP_GUIDES = json.loads((HERE.parent / "src/data/guides.json").read_text(encoding="utf-8"))
 IN_APP = {
@@ -73,10 +74,16 @@ def cap(s: str) -> str:
     return s[0].upper() + s[1:]
 
 
-def build(c: dict) -> dict:
+def build(c: dict, tokens: bool = False) -> dict:
+    """With `tokens` the country's name, adjective, currency and prose stay as
+    {placeholders}: the sentences translators work from."""
     name, adj, cur = c["name"], c["adjective"], c["currency"]
     Name = cap(name)  # "the Netherlands" at the start of a sentence
     prose = PROSE[c["slug"]]
+    if tokens:
+        name = Name = "{country}"
+        adj, cur = "{adjective}", "{currency}"
+        prose = {k: f"{{prose_{k}}}" for k in prose}
     eea = c["visa"] == "eea"
     ukraine = c["visa"] == "ukraine"
     free = c["visa"] == "free"
@@ -489,6 +496,9 @@ def build(c: dict) -> dict:
     links.append(link("https://www.hia.ie/", "Health Insurance Authority"))
     add("ul", ul(links))
 
+    if tokens:
+        return {"blocks": [b[1] for b in blocks]}
+
     # --- Assemble ---------------------------------------------------------
     html = "\n".join(b[1] for b in blocks)
     text_blocks = [re.sub(r"<[^>]+>", "", b[1]) for b in blocks]
@@ -544,10 +554,28 @@ def main() -> None:
     if missing:
         sys.exit(f"no prose for: {', '.join(missing)}")
     articles = []
+    templates: list[str] = []
+    recipes: dict[str, dict] = {}
     for c in COUNTRIES:
         if f"moving-to-ireland-from-{c['slug']}" in IN_APP:
             continue
         articles.append(build(c))
+        ids = []
+        for block in build(c, tokens=True)["blocks"]:
+            if block not in templates:
+                templates.append(block)
+            ids.append(templates.index(block))
+        recipes[articles[-1]["slug"]] = {
+            "country": c["name"],
+            "adjective": c["adjective"],
+            "currency": c["currency"],
+            "blocks": ids,
+            "prose": PROSE[c["slug"]],
+        }
+    TEMPLATES_OUT.write_text(
+        json.dumps({"templates": templates, "countries": recipes}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
+    )
     words = sum(a["wordCount"] for a in articles)
     OUT.write_text(
         json.dumps(

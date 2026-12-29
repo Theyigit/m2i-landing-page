@@ -9,6 +9,8 @@ import countryData from '../data/country-guides.json' with { type: 'json' };
 export interface Article {
   slug: string;
   title: string;
+  /** Title for search results, where it differs. Country guides only. */
+  metaTitle?: string;
   appTitle: string;
   /** The app's own label, e.g. "Special content for US citizens". */
   note: string;
@@ -40,6 +42,8 @@ export interface Category {
   slug: string;
   name: string;
   tagline: string;
+  /** The one-liner from CATEGORY_BLURBS, in the page's language. */
+  blurb?: string;
   audience: string[];
   articles: Article[];
 }
@@ -73,7 +77,7 @@ export function findCategory(slug: string): Category | undefined {
 export const CATEGORY_BLURBS: Record<string, string> = {
   'pre-move':
     'Passports, visas, what to sell, what to bring, and how to move your money before you land.',
-  pets: 'The rules, airlines and airports for bringing a pet — and the rental market you will face with one.',
+  pets: 'The rules, airlines and airports for bringing a pet, and the rental market you will face with one.',
   paperwork: 'PPS number, residence permit, bank account and proof of address, in the order they unblock each other.',
   accommodation:
     'A twelve-step route through the hardest part of the move: budget, search, viewings, lease and your rights.',
@@ -83,9 +87,9 @@ export const CATEGORY_BLURBS: Record<string, string> = {
   healthcare: 'How the HSE works, finding a GP, emergencies, insurance and children’s health.',
   schooling: 'Pre-school to third level: how Irish education is structured and how to enrol your child.',
   'cost-of-living':
-    'What Dublin, Cork, Galway and Limerick really cost in 2026: rent by county, groceries, childcare, and how Ireland compares with the UK and Europe.',
+    'What Dublin, Cork, Galway and Limerick really cost in {year}: rent by county, groceries, childcare, and how Ireland compares with the UK and Europe.',
   'work-and-tax':
-    'Take-home pay, PAYE, USC and PRSI explained, the 2026 minimum wage, and how to land a job from abroad.',
+    'Take-home pay, PAYE, USC and PRSI explained, the minimum wage, and how to land a job from abroad.',
   'visas-and-permits':
     'Critical Skills and General Employment Permits, every immigration stamp, Stamp 4, citizenship by descent and IRP wait times.',
   'moving-from':
@@ -113,20 +117,3 @@ export const CATEGORY_ICONS: Record<string, string> = {
   checklists: '✅',
 };
 
-/** Short topic word for the article-page CTA heading. */
-export const CATEGORY_TOPIC: Record<string, string> = {
-  'pre-move': 'pre-move',
-  pets: 'pet relocation',
-  paperwork: 'paperwork',
-  accommodation: 'housing',
-  utilities: 'utilities',
-  transportation: 'transport',
-  healthcare: 'healthcare',
-  schooling: 'schooling',
-  'cost-of-living': 'cost-of-living',
-  'work-and-tax': 'work and tax',
-  'visas-and-permits': 'visa',
-  'moving-from': 'relocation',
-  'where-to-live': 'where-to-live',
-  checklists: 'moving',
-};

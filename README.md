@@ -22,7 +22,9 @@ each article never reaches the build output, so there is nothing to un-hide.
 /guides/                           every guide grouped by category
 /guides/<category>/                category hub, guides in the app's step order
 /guides/<category>/<slug>/         guide preview + gate + neighbours + app CTA
-/tools/take-home-pay-calculator/   2026 income tax, USC and PRSI calculator (src/data/tax2026.json)
+/tools/take-home-pay-calculator/   income tax, USC and PRSI calculator (src/data/tax<year>.json)
+/about/                            who publishes the site, how guides are written and corrected
+/<code>/…                          the same pages in 14 other languages (see Languages)
 /llms.txt  /llms-full.txt          index and full text of every guide for AI assistants
 /privacy/  /terms/                 legal (old /privacypolicy and /termsofservice redirect here)
 ```
@@ -30,6 +32,45 @@ each article never reaches the build output, so there is nothing to un-hide.
 The full text of every guide is in the page HTML (the part after the preview
 sits in a hidden `.gated` section declared with schema.org paywall markup), so
 search engines and AI crawlers index whole articles while readers see the gate.
+
+## The current year
+
+Nothing says "2026" or "2027" by hand where it means "now". Guides, titles and
+interface texts carry `{year}` (or `{year-4}`), filled in with the year of the
+build; the deploy workflow also runs on the 1st of each month, so the site rolls
+over on 1 January. Dated facts ("the thresholds from 1 March 2026") stay dated.
+The iOS app fills the same tokens in on the device.
+
+Tax figures live in `src/data/tax<year>.json`, one file per year. The calculator
+uses the newest file that is not ahead of the current year, and names that year.
+**After each Budget:** add next year's file and update the figures in the guides.
+
+## Languages
+
+English lives at the root; pt-br, es, ro, pl, it, tr, ru, uk, hi, ur, ar, tl, vi
+and zh live under `/<code>/` with the same slugs (`src/i18n/locales.mjs`). Every
+page links to all its versions with `hreflang`, and so does the sitemap.
+
+```
+src/i18n/en.json             interface texts
+src/i18n/meta.en.json        search descriptions of the guides
+src/i18n/glossary/<code>.json  fixed terms and how to address the reader
+src/i18n/<code>.json         the translation: interface, guides, descriptions, country names
+scripts/app-strings.json     texts only the iOS app shows, translated along with the rest
+```
+
+Guide text is keyed by a hash of the English passage, so after an edit only the
+changed passages need translating. `npm run build` stops while one is missing.
+
+```bash
+node scripts/translate.mjs export        # writes .i18n/<code>/NNN.txt and .i18n/RULES.md
+# translate each NNN.txt into NNN.out.txt (a person, or an assistant)
+node scripts/translate.mjs check pl      # tags, links, numbers, placeholders, lengths
+node scripts/translate.mjs import        # adds the good ones to src/i18n/<code>.json
+```
+
+The country guides are translated as templates plus country names in the cases
+each language needs (`src/data/country-templates.json`), not as finished pages.
 
 ## Content pipeline
 
@@ -42,7 +83,7 @@ scripts/build_images.py   →  favicons, CTA screenshot WebP, OG card
 ```
 
 ```bash
-npm run content:build   # re-run when the app's content changes
+npm run content:build   # re-run when the app's content changes, then translate
 ```
 
 ### Country guides (website-only)

@@ -5,14 +5,15 @@
 
 import { SITE_URL, WEBSITE_ID } from './site';
 import { generated } from './guides';
+import type { Site } from './i18n';
 
 type Crumb = { name: string; path?: string };
 
-/** `path` is omitted on the last crumb — the current page is not a link. */
-export function breadcrumbs(trail: Crumb[]) {
+/** `path` is omitted on the last crumb: the current page is not a link. Paths are already localised. */
+export function breadcrumbs(s: Site, trail: Crumb[]) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'Home', path: '/' }, ...trail].map((crumb, index) => ({
+    itemListElement: [{ name: s.t('nav.home'), path: s.path('/') }, ...trail].map((crumb, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: crumb.name,
@@ -21,14 +22,14 @@ export function breadcrumbs(trail: Crumb[]) {
   };
 }
 
-export function collectionPage(opts: { path: string; name: string; description: string }) {
+export function collectionPage(s: Site, opts: { path: string; name: string; description: string }) {
   return {
     '@type': 'CollectionPage',
     '@id': `${SITE_URL}${opts.path}#webpage`,
     url: `${SITE_URL}${opts.path}`,
     name: opts.name,
     description: opts.description,
-    inLanguage: 'en-IE',
+    inLanguage: s.lang,
     isPartOf: { '@id': WEBSITE_ID },
     dateModified: generated,
   };

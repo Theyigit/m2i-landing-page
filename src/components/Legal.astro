@@ -1,0 +1,32 @@
+---
+/** A legal page. The English text in src/data/legal.json is the original; other languages show a translation and say so. */
+import Base from '../layouts/Base.astro';
+import legal from '../data/legal.json' with { type: 'json' };
+import { siteFor, pageTitle } from '../lib/i18n';
+import { breadcrumbs } from '../lib/schema';
+import { SITE_NAME } from '../lib/site';
+
+interface Props {
+  page: 'privacy' | 'terms';
+}
+const { page } = Astro.props;
+const s = siteFor(Astro.url.pathname);
+const { t } = s;
+const heading = t(page === 'privacy' ? 'legal.privacyTitle' : 'legal.termsTitle');
+const description = t(page === 'privacy' ? 'legal.privacyDescription' : 'legal.termsDescription');
+const structuredData = { '@context': 'https://schema.org', '@graph': [breadcrumbs(s, [{ name: heading }])] };
+---
+
+<Base title={pageTitle(heading, SITE_NAME)} description={description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  <div class="hero-band px-4 py-10 sm:px-6">
+    <div class="mx-auto max-w-[760px]">
+      <h1 class="text-[clamp(24px,4.4vw,34px)]">{heading}</h1>
+      <p class="mt-2 text-[15px] text-white/85">{t('legal.effective', { date: s.date('2024-09-16') })}</p>
+    </div>
+  </div>
+  <article class="prose mx-auto max-w-[760px] px-4 pt-9 sm:px-6">
+    {!s.isEn && <p><a href={`/${page}/`} hreflang="en">{t('legal.original')}</a></p>}
+    <Fragment set:html={legal[page].map(s.block).join('\n')} />
+  </article>
+</Base>

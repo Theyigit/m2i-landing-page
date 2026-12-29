@@ -4,8 +4,12 @@
  * the full text is in /llms-full.txt.
  */
 import type { APIRoute } from 'astro';
-import { categories, articlePath, categoryPath, guideCount, generated } from '../lib/guides';
+import { guideCount, generated } from '../lib/guides';
+import { site, activeLocales } from '../lib/i18n';
+import { tax } from '../lib/tax';
 import { SITE_URL, SITE_NAME, APP_STORE_URL } from '../lib/site';
+
+const { categories, articlePath, categoryPath } = site(undefined);
 
 export const GET: APIRoute = () => {
   const lines: string[] = [
@@ -17,9 +21,14 @@ export const GET: APIRoute = () => {
     `Full text of every guide: ${SITE_URL}/llms-full.txt`,
     `Sitemap: ${SITE_URL}/sitemap-index.xml`,
     '',
+    '## Languages',
+    '',
+    `The same pages exist in ${activeLocales.length} languages under a language prefix, with the same slugs:`,
+    ...activeLocales.map((l) => `- ${l.english}: ${SITE_URL}/${l.code === 'en' ? '' : `${l.code}/`}`),
+    '',
     '## Tools',
     '',
-    `- [Take-home pay calculator](${SITE_URL}/tools/take-home-pay-calculator/): Irish income tax, USC and PRSI for the 2026 tax year.`,
+    `- [Take-home pay calculator](${SITE_URL}/tools/take-home-pay-calculator/): Irish income tax, USC and PRSI for the tax year ${tax.taxYear}.`,
     '',
   ];
   for (const c of categories) {

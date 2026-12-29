@@ -1,18 +1,17 @@
 ---
-import { APP_STORE_URL, APP_FEATURES, APP_RATING } from '../lib/site';
+import { APP_STORE_URL, APP_RATING } from '../lib/site';
 import { articleCount } from '../lib/guides';
+import { siteFor } from '../lib/i18n';
 
 interface Props {
-  /** Topic word for the heading, e.g. "housing". Falls back to the generic line. */
-  topic?: string;
+  /** On a page about one topic the heading speaks of its guide. */
+  topic?: boolean;
   placement?: string;
 }
 
-const { topic, placement = 'cta' } = Astro.props;
-
-const heading = topic
-  ? `Get the full ${topic} roadmap in the app`
-  : 'Plan the whole move from your phone';
+const { topic = false, placement = 'cta' } = Astro.props;
+const s = siteFor(Astro.url.pathname);
+const features = [s.t('cta.f1'), s.t('cta.f2'), s.t('cta.f3'), s.t('cta.f4')];
 ---
 
 <section
@@ -20,18 +19,16 @@ const heading = topic
 >
   <div>
     <p class="mb-1 text-[12px] font-extrabold uppercase tracking-[0.08em] text-accent-text">
-      {topic ? 'Keep going' : 'Beyond the guides'}
+      {s.t(topic ? 'cta.kickerTopic' : 'cta.kicker')}
     </p>
-    <h2 class="mb-2 text-[21px] text-brand-dark">{heading}</h2>
+    <h2 class="mb-2 text-[21px] text-brand-dark">{s.t(topic ? 'cta.headingTopic' : 'cta.heading')}</h2>
     <p class="mb-4 text-[15px] leading-relaxed text-ink-soft">
-      Moving to Ireland turns {articleCount} guides into a personal checklist. Tell it
-      your passport, whether you have moved yet, and who is coming with you, and it
-      lays out every step in order — from the visa to the bins.
+      {s.t('cta.text', { n: articleCount })}
     </p>
 
     <ul class="mb-4 flex list-none flex-wrap gap-2 p-0">
       {
-        APP_FEATURES.map((feature) => (
+        features.map((feature) => (
           <li class="hair inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-brand-dark">
             <svg
               width="11"
@@ -58,11 +55,12 @@ const heading = topic
         target="_blank"
         rel="noopener"
         data-placement={placement}
+        aria-label={s.t('badge.alt')}
         class="inline-block min-h-[48px] transition hover:opacity-85"
       >
         <img
           src="/images/app-store-badge.svg"
-          alt="Download Moving to Ireland on the App Store"
+          alt={s.t('badge.alt')}
           width="160"
           height="53"
           loading="lazy"
@@ -70,7 +68,7 @@ const heading = topic
       </a>
       <p class="text-[13px] font-semibold text-ink-soft">
         <span class="text-accent-text" aria-hidden="true">★★★★★</span>
-        {' '}{APP_RATING.value} on the App Store
+        {' '}{s.t('store.rating', { rating: APP_RATING.value })}
       </p>
     </div>
   </div>
@@ -78,7 +76,9 @@ const heading = topic
   <a href={APP_STORE_URL} target="_blank" rel="noopener" data-placement={`${placement}-image`} class="block">
     <img
       src="/images/app-social-proof.webp"
-      alt="Expats who settled in Ireland, two five-star App Store reviews, and the Moving to Ireland app showing its relocation checklist"
+      srcset="/images/app-social-proof-760.webp 760w, /images/app-social-proof.webp 1400w"
+      sizes="(max-width: 760px) 92vw, 720px"
+      alt={s.t('cta.imageAlt')}
       class="w-full rounded-[10px]"
       width="1400"
       height="782"

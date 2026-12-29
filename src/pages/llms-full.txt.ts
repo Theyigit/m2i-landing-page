@@ -3,8 +3,11 @@
  * ingest a site in one fetch.
  */
 import type { APIRoute } from 'astro';
-import { categories, articlePath, guideCount, generated } from '../lib/guides';
+import { guideCount, generated } from '../lib/guides';
+import { site } from '../lib/i18n';
 import { SITE_URL, SITE_NAME, APP_STORE_URL } from '../lib/site';
+
+const { categories, articlePath } = site(undefined);
 
 export const GET: APIRoute = () => {
   const out: string[] = [

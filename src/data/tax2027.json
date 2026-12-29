@@ -1,0 +1,86 @@
+{
+  "taxYear": 2027,
+  "sources": [
+    "https://kpmg.com/ie/en/insights/tax/budget-2027/tax-rates-and-credits.html",
+    "https://www.gov.ie/en/department-of-finance/speeches/statement-by-minister-harris-on-budget-2027/",
+    "https://www.citizensinformation.ie/en/money-and-tax/budgets/budget-2027/"
+  ],
+  "incomeTax": {
+    "standardRate": 0.2,
+    "higherRate": 0.4,
+    "bands": {
+      "single": 46500,
+      "marriedOneIncome": 55500,
+      "marriedTwoIncomes": 93000,
+      "marriedTwoIncomesMaxPerPerson": 46500,
+      "singleParent": 50500
+    }
+  },
+  "credits": {
+    "personalSingle": 2125,
+    "personalMarried": 4250,
+    "employee": 2125,
+    "earnedIncome": 2125,
+    "singlePersonChildCarer": 1900,
+    "homeCarer": 2050,
+    "rentTaxCredit": 1150,
+    "rentTaxCreditCouple": 2300
+  },
+  "usc": {
+    "exemptionThreshold": 13000,
+    "bands": [
+      {
+        "upTo": 12012,
+        "rate": 0.005
+      },
+      {
+        "upTo": 30300,
+        "rate": 0.02
+      },
+      {
+        "upTo": 70044,
+        "rate": 0.03
+      },
+      {
+        "upTo": null,
+        "rate": 0.08
+      }
+    ],
+    "reducedRateOver70OrMedicalCardIncomeLimit": 60000,
+    "reducedRateMaxRate": 0.02,
+    "selfEmployedSurchargeThreshold": 100000,
+    "selfEmployedSurchargeRate": 0.03
+  },
+  "prsi": {
+    "class": "A1",
+    "employeeRate": 0.0435,
+    "employeeRates": [
+      {
+        "from": "2027-01-01",
+        "to": "2027-09-30",
+        "rate": 0.0435
+      },
+      {
+        "from": "2027-10-01",
+        "to": "2027-12-31",
+        "rate": 0.045
+      }
+    ],
+    "weeklyExemptionThreshold": 352,
+    "weeklyTaperCredit": 12,
+    "weeklyTaperCreditUpperLimit": 424,
+    "weeklyTaperCreditReductionPerEuro": 0.16667,
+    "employerRate": 0.114,
+    "employerLowerRate": 0.0915,
+    "employerLowerRateWeeklyThreshold": 600,
+    "employerRateFrom2027-10-01": 0.1155,
+    "employerLowerRateFrom2027-10-01": 0.093
+  },
+  "minimumWage": {
+    "from": "2027-01-01",
+    "adultHourly": 14.94,
+    "age19Hourly": 13.45,
+    "age18Hourly": 11.95,
+    "under18Hourly": 10.46
+  }
+}

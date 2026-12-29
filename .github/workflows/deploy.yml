@@ -9,6 +9,12 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  # Every "in {year}" on the site is the year of the build, so rebuild when the
+  # year changes (and monthly, which also picks up a new tax year file).
+  # GitHub pauses schedules after 60 days without a commit; a push or the
+  # "Run workflow" button does the same job.
+  schedule:
+    - cron: '10 0 1 * *'
 
 permissions:
   contents: read

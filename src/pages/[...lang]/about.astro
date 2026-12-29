@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppCTA from '../../components/AppCTA.astro';
+import { site, langParams } from '../../lib/i18n';
+import { breadcrumbs } from '../../lib/schema';
+import { CONTACT_EMAIL, PUBLISHER, SITE_URL, ORG_ID, WEBSITE_ID } from '../../lib/site';
+
+export const getStaticPaths = () => langParams.map((lang) => ({ params: { lang } }));
+
+const s = site(Astro.params.lang);
+const { t } = s;
+const sections = (['who', 'sources', 'updates', 'mistakes', 'advice', 'money'] as const).map((k) => ({
+  heading: t(`about.${k}H2`),
+  text: t(`about.${k}`, { publisher: PUBLISHER, email: CONTACT_EMAIL }),
+}));
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': `${SITE_URL}${s.path('/about/')}#webpage`,
+      url: `${SITE_URL}${s.path('/about/')}`,
+      name: t('about.title'),
+      description: t('about.description'),
+      inLanguage: s.lang,
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORG_ID },
+    },
+    breadcrumbs(s, [{ name: t('footer.about') }]),
+  ],
+};
+---
+
+<Base title={t('about.title')} description={t('about.description')}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  <div class="hero-band px-4 py-10 sm:px-6">
+    <div class="mx-auto max-w-[760px]">
+      <h1 class="text-[clamp(24px,4.4vw,34px)]">{t('about.h1')}</h1>
+    </div>
+  </div>
+  <article class="prose mx-auto max-w-[760px] px-4 pt-9 sm:px-6">
+    {
+      sections.map((x) => (
+        <>
+          <h2>{x.heading}</h2>
+          <p set:html={x.text.replace(CONTACT_EMAIL, `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`)} />
+        </>
+      ))
+    }
+  </article>
+  <section class="mx-auto max-w-[1040px] px-4 pt-10 sm:px-6">
+    <AppCTA placement="about-cta" />
+  </section>
+</Base>

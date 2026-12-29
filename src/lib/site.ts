@@ -29,18 +29,11 @@ export const SOCIAL = {
   twitter: 'https://twitter.com/MovingIreland',
 };
 
+/** Main menu: paths (without the language) and the key of the label in src/i18n. */
 export const NAV = [
-  { href: '/guides/', label: 'Guides' },
-  { href: '/guides/cost-of-living/', label: 'Cost of living' },
-  { href: '/guides/visas-and-permits/', label: 'Visas' },
-  { href: '/guides/accommodation/', label: 'Housing' },
-  { href: '/tools/take-home-pay-calculator/', label: 'Pay calculator' },
-];
-
-/** What the app offers beyond the articles — the reason to tap through. */
-export const APP_FEATURES = [
-  'Step-by-step checklist',
-  'Tailored to your passport',
-  'Pre-move & post-move',
-  'Family & pet sections',
-];
+  { href: '/guides/', label: 'nav.guides' },
+  { href: '/guides/cost-of-living/', label: 'nav.cost' },
+  { href: '/guides/visas-and-permits/', label: 'nav.visas' },
+  { href: '/guides/accommodation/', label: 'nav.housing' },
+  { href: '/tools/take-home-pay-calculator/', label: 'nav.calculator' },
+] as const;

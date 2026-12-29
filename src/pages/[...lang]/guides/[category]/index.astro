@@ -1,52 +1,45 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import AppCTA from '../../../components/AppCTA.astro';
-import ArticleCard from '../../../components/ArticleCard.astro';
-import { categories, categoryPath, articlePath, isInApp, REGIONS, CATEGORY_BLURBS, CATEGORY_ICONS } from '../../../lib/guides';
-import type { Category } from '../../../lib/guides';
-import { SITE_NAME } from '../../../lib/site';
-import { breadcrumbs, collectionPage, itemList } from '../../../lib/schema';
+import Base from '../../../../layouts/Base.astro';
+import AppCTA from '../../../../components/AppCTA.astro';
+import ArticleCard from '../../../../components/ArticleCard.astro';
+import { categories, isInApp, CATEGORY_ICONS } from '../../../../lib/guides';
+import { site, langParams, pageTitle, clip } from '../../../../lib/i18n';
+import { SITE_NAME } from '../../../../lib/site';
+import { breadcrumbs, collectionPage, itemList } from '../../../../lib/schema';
 
 export function getStaticPaths() {
-  return categories.map((category) => ({
-    params: { category: category.slug },
-    props: { category },
-  }));
+  return langParams.flatMap((lang) => categories.map((c) => ({ params: { lang, category: c.slug } })));
 }
 
-interface Props {
-  category: Category;
-}
-
-const { category } = Astro.props;
-const path = categoryPath(category);
+const s = site(Astro.params.lang);
+const { t } = s;
+const category = s.findCategory(Astro.params.category)!;
+const path = s.categoryPath(category);
 const minutes = category.articles.reduce((sum, a) => sum + a.readMinutes, 0);
+const isMovingFrom = category.slug === 'moving-from';
 
-const title =
-  category.slug === 'moving-from'
-    ? `Moving to Ireland from your country: ${category.articles.length} country guides | ${SITE_NAME}`
-    : `${category.name} in Ireland: ${category.articles.length} guides for new arrivals | ${SITE_NAME}`;
-const description = `${CATEGORY_BLURBS[category.slug]} ${category.articles.length} step-by-step guides from the Moving to Ireland app.`;
+const title = pageTitle(isMovingFrom ? t('cat.titleCountry') : t('cat.title', { section: category.name }), SITE_NAME);
+const description = clip(category.blurb!);
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
-    collectionPage({ path, name: `${category.name} guides`, description }),
-    breadcrumbs([{ name: 'Guides', path: '/guides/' }, { name: category.name }]),
+    collectionPage(s, { path, name: title, description }),
+    breadcrumbs(s, [{ name: t('nav.guides'), path: s.path('/guides/') }, { name: category.name }]),
     itemList(
-      `${category.name} guides`,
-      category.articles.map((a) => ({ name: a.title, path: articlePath(category, a) })),
+      title,
+      category.articles.map((a) => ({ name: a.title, path: s.articlePath(category, a) })),
     ),
   ],
 };
 
-const others = categories.filter((c) => c.slug !== category.slug);
+const others = s.categories.filter((c) => c.slug !== category.slug);
 
 // The "Moving from" hub: the in-depth app guides first, then every other
 // country grouped by region as a compact index.
 const appArticles = category.articles.filter(isInApp);
 const countryArticles = category.articles.filter((a) => !isInApp(a));
-const regions = Object.entries(REGIONS)
+const regions = Object.entries(s.regions)
   .map(([key, name]) => ({ key, name, articles: countryArticles.filter((a) => a.region === key) }))
   .filter((r) => r.articles.length > 0);
 const isCountryHub = countryArticles.length > 0;
@@ -57,21 +50,21 @@ const isCountryHub = countryArticles.length > 0;
 
   <div class="hero-band px-4 py-11 sm:px-6">
     <div class="mx-auto max-w-[1040px]">
-      <nav aria-label="Breadcrumb" class="mb-3 text-[13px] text-white/70">
-        <a href="/" class="text-white/85 no-underline hover:underline">Home</a>
+      <nav aria-label={t('nav.breadcrumb')} class="mb-3 text-[13px] text-white/70">
+        <a href={s.path('/')} class="text-white/85 no-underline hover:underline">{t('nav.home')}</a>
         <span class="px-1.5">/</span>
-        <a href="/guides/" class="text-white/85 no-underline hover:underline">Guides</a>
+        <a href={s.path('/guides/')} class="text-white/85 no-underline hover:underline">{t('nav.guides')}</a>
         <span class="px-1.5">/</span>
         <span aria-current="page">{category.name}</span>
       </nav>
       <p class="mb-1 text-[28px]" aria-hidden="true">{CATEGORY_ICONS[category.slug]}</p>
       <h1 class="mb-2.5 text-[clamp(25px,4.6vw,38px)]">
-        {category.slug === 'moving-from' ? 'Moving to Ireland from your country' : `${category.name} in Ireland`}
+        {isMovingFrom ? t('cat.h1Country') : t('cat.h1', { section: category.name })}
       </h1>
-      <p class="max-w-[640px] text-[15px] text-white/85">{CATEGORY_BLURBS[category.slug]}</p>
+      <p class="max-w-[640px] text-[15px] text-white/85">{category.blurb}</p>
       <p class="mt-3 text-[13px] text-white/65">
-        {category.articles.length} guides · about {minutes} minutes in total
-        {category.audience.length > 0 && <span> · Section for {category.audience.join(', ')}</span>}
+        {t('cat.meta', { n: category.articles.length, m: minutes })}
+        {category.audience.length > 0 && <span> · {t('cat.audience', { audience: category.audience.join(', ') })}</span>}
       </p>
     </div>
   </div>
@@ -81,12 +74,9 @@ const isCountryHub = countryArticles.length > 0;
       <>
         <section class="mx-auto max-w-[760px] px-4 pt-9 sm:px-6">
           <p class="mb-5 text-[15px] leading-relaxed text-ink-soft">
-            Where you are moving from decides whether you need a visa, whether your
-            driving licence can be exchanged, how your tax and pension records carry
-            over, and what your pet needs. Start with the in-depth guides below, then
-            find your country in the index.
+            {t('cat.countryIntro')}
           </p>
-          <h2 class="mb-3 text-[20px] text-brand-dark">In-depth guides in the app</h2>
+          <h2 class="mb-3 text-[20px] text-brand-dark">{t('cat.inDepth')}</h2>
           <ol class="grid list-none gap-3 p-0">
             {appArticles.map((a, i) => (
               <ArticleCard category={category} article={a} index={i + 1} />
@@ -94,9 +84,9 @@ const isCountryHub = countryArticles.length > 0;
           </ol>
         </section>
         <section class="mx-auto max-w-[1040px] px-4 pt-11 sm:px-6" id="all-countries">
-          <h2 class="mb-1 text-[20px] text-brand-dark">Every country, by region</h2>
+          <h2 class="mb-1 text-[20px] text-brand-dark">{t('cat.byRegion')}</h2>
           <p class="mb-5 text-[14px] text-ink-soft">
-            {countryArticles.length} country guides: visa, licence, tax, pension, healthcare and pet rules for each.
+            {t('cat.byRegionText', { n: countryArticles.length })}
           </p>
           {regions.map((r) => (
             <div class="mb-7">
@@ -107,10 +97,10 @@ const isCountryHub = countryArticles.length > 0;
                 {r.articles.map((a) => (
                   <li>
                     <a
-                      href={articlePath(category, a)}
+                      href={s.articlePath(category, a)}
                       class="hair flex min-h-[46px] items-center rounded-[10px] px-4 text-[14px] font-bold text-brand-dark no-underline hover:border-brand"
                     >
-                      {a.country!.charAt(0).toUpperCase() + a.country!.slice(1)}
+                      {a.country}
                     </a>
                   </li>
                 ))}
@@ -122,13 +112,11 @@ const isCountryHub = countryArticles.length > 0;
     ) : (
       <section class="mx-auto max-w-[760px] px-4 pt-9 sm:px-6">
         <p class="mb-5 text-[15px] leading-relaxed text-ink-soft">
-          The guides below are in the order the app walks you through them — each one
-          unblocks the next. The opening of every guide is free to read here; the
-          full text is in the app.
+          {t('cat.intro')}
         </p>
         <ol class="grid list-none gap-3 p-0">
           {category.articles.map((a, i) => (
-            <ArticleCard category={category} article={a} index={i + 1} />
+            <ArticleCard category={category} article={a} index={i + 1} heading="h2" />
           ))}
         </ol>
       </section>
@@ -136,17 +124,17 @@ const isCountryHub = countryArticles.length > 0;
   }
 
   <section class="mx-auto max-w-[1040px] px-4 pt-11 sm:px-6">
-    <h2 class="mb-4 text-[20px] text-brand-dark">Other sections</h2>
+    <h2 class="mb-4 text-[20px] text-brand-dark">{t('cat.other')}</h2>
     <ul class="grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
       {
         others.map((c) => (
           <li>
             <a
-              href={categoryPath(c)}
+              href={s.categoryPath(c)}
               class="hair flex min-h-[52px] items-center justify-between gap-3 rounded-[10px] px-4 text-[15px] font-bold text-brand-dark no-underline hover:border-brand"
             >
               <span>
-                <span class="mr-2" aria-hidden="true">{CATEGORY_ICONS[c.slug]}</span>
+                <span class="me-2" aria-hidden="true">{CATEGORY_ICONS[c.slug]}</span>
                 {c.name}
               </span>
               <span class="text-[12px] font-semibold text-ink-faint">{c.articles.length}</span>

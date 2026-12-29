@@ -1,36 +1,39 @@
 ---
 import { APP_STORE_URL, CONTACT_EMAIL, PUBLISHER, SOCIAL } from '../lib/site';
-import { categories, categoryPath, generated } from '../lib/guides';
-import { dateLabel } from '../lib/format';
+import { generated } from '../lib/guides';
+import { siteFor } from '../lib/i18n';
+
+const s = siteFor(Astro.url.pathname);
 
 const links = [
-  { href: '/guides/', label: 'All guides' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: '/terms/', label: 'Terms' },
+  { href: s.path('/guides/'), label: s.t('footer.allGuides') },
+  { href: s.path('/about/'), label: s.t('footer.about') },
+  { href: s.path('/privacy/'), label: s.t('footer.privacy') },
+  { href: s.path('/terms/'), label: s.t('footer.terms') },
 ];
 const year = new Date().getFullYear();
 ---
 
 <footer class="mt-14 bg-brand-dark px-4 pb-10 pt-8 text-white/75 sm:px-6">
   <div class="mx-auto max-w-[1040px]">
-    <nav class="mb-2 flex flex-wrap gap-x-4" aria-label="Guide categories">
+    <nav class="mb-2 flex flex-wrap gap-x-4" aria-label={s.t('footer.categories')}>
       {
-        categories.map((c) => (
+        s.categories.map((c) => (
           <a
-            href={categoryPath(c)}
-            class="inline-flex min-h-[40px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white no-underline hover:underline"
+            href={s.categoryPath(c)}
+            class="inline-flex min-h-[44px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white no-underline hover:underline"
           >
             {c.name}
           </a>
         ))
       }
     </nav>
-    <nav class="mb-4 flex flex-wrap gap-x-4" aria-label="Footer">
+    <nav class="mb-4 flex flex-wrap gap-x-4" aria-label={s.t('footer.label')}>
       {
         links.map((item) => (
           <a
             href={item.href}
-            class="inline-flex min-h-[40px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
+            class="inline-flex min-h-[44px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
           >
             {item.label}
           </a>
@@ -38,15 +41,15 @@ const year = new Date().getFullYear();
       }
       <a
         href={`mailto:${CONTACT_EMAIL}`}
-        class="inline-flex min-h-[40px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
+        class="inline-flex min-h-[44px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
       >
-        Contact
+        {s.t('footer.contact')}
       </a>
       <a
         href={SOCIAL.instagram}
         target="_blank"
         rel="noopener"
-        class="inline-flex min-h-[40px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
+        class="inline-flex min-h-[44px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
       >
         Instagram
       </a>
@@ -54,29 +57,26 @@ const year = new Date().getFullYear();
         href={SOCIAL.twitter}
         target="_blank"
         rel="noopener"
-        class="inline-flex min-h-[40px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
+        class="inline-flex min-h-[44px] items-center text-[13px] font-semibold uppercase tracking-[0.05em] text-white/80 no-underline hover:underline"
       >
-        X
+        Twitter / X
       </a>
     </nav>
 
     <div class="flex flex-wrap items-end justify-between gap-5">
       <div class="max-w-[560px]">
         <p class="mb-2 text-[13px] leading-relaxed">
-          The guides on this site are excerpts from the Moving to Ireland app. They
-          are general information, not legal or immigration advice; check the
-          linked official sources before you act on a fee, rule or deadline. Guides
-          last refreshed <time datetime={generated}>{dateLabel(generated)}</time>.
+          {s.t('footer.note', { date: s.date(generated) })}
         </p>
         <p class="text-[12px] text-white/75">&copy; {year} {PUBLISHER}</p>
       </div>
 
-      <a href={APP_STORE_URL} target="_blank" rel="noopener" data-placement="footer" class="shrink-0">
+      <a href={APP_STORE_URL} target="_blank" rel="noopener" data-placement="footer" aria-label={s.t('badge.alt')} class="shrink-0">
         <img
           src="/images/app-store-badge.svg"
-          alt="Download Moving to Ireland on the App Store"
-          width="130"
-          height="43"
+          alt={s.t('badge.alt')}
+          width="136"
+          height="45"
           loading="lazy"
         />
       </a>

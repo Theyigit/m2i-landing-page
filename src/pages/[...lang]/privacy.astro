@@ -1,0 +1,8 @@
+---
+import Legal from '../../components/Legal.astro';
+import { langParams } from '../../lib/i18n';
+
+export const getStaticPaths = () => langParams.map((lang) => ({ params: { lang } }));
+---
+
+<Legal page="privacy" />

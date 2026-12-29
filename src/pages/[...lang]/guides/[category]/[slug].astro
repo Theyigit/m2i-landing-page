@@ -1,34 +1,29 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import AppCTA from '../../../components/AppCTA.astro';
-import Paywall from '../../../components/Paywall.astro';
-import ArticleCard from '../../../components/ArticleCard.astro';
-import { categories, categoryPath, articlePath, generated, countryGuidesGenerated, isInApp, CATEGORY_TOPIC } from '../../../lib/guides';
-import type { Article, Category } from '../../../lib/guides';
-import { SITE_URL, SITE_NAME, ORG_ID, WEBSITE_ID, APP_STORE_URL } from '../../../lib/site';
-import { breadcrumbs } from '../../../lib/schema';
-import { dateLabel } from '../../../lib/format';
+import Base from '../../../../layouts/Base.astro';
+import AppCTA from '../../../../components/AppCTA.astro';
+import Paywall from '../../../../components/Paywall.astro';
+import ArticleCard from '../../../../components/ArticleCard.astro';
+import { categories, generated, countryGuidesGenerated, isInApp } from '../../../../lib/guides';
+import { site, langParams, pageTitle } from '../../../../lib/i18n';
+import { SITE_URL, SITE_NAME, ORG_ID, WEBSITE_ID, APP_STORE_URL } from '../../../../lib/site';
+import { breadcrumbs } from '../../../../lib/schema';
 
 export function getStaticPaths() {
-  return categories.flatMap((category) =>
-    category.articles.map((article, index) => ({
-      params: { category: category.slug, slug: article.slug },
-      props: { category, article, index },
-    })),
+  return langParams.flatMap((lang) =>
+    categories.flatMap((c) => c.articles.map((a, index) => ({ params: { lang, category: c.slug, slug: a.slug }, props: { index } }))),
   );
 }
 
-interface Props {
-  category: Category;
-  article: Article;
-  index: number;
-}
-
-const { category, article, index } = Astro.props;
-const path = articlePath(category, article);
+const { index } = Astro.props;
+const s = site(Astro.params.lang);
+const { t } = s;
+const category = s.findCategory(Astro.params.category)!;
+const article = category.articles[index];
+const path = s.articlePath(category, article);
 const pageUrl = `${SITE_URL}${path}`;
 
-const metaTitle = `${article.title} | ${category.name} | ${SITE_NAME}`;
+// A long country name leaves no room for the rest of the title.
+const metaTitle = article.metaTitle && article.metaTitle.length <= 62 ? article.metaTitle : pageTitle(article.title, SITE_NAME);
 
 // Country guides are website-only: the whole article is shown, no gate.
 const gated = isInApp(article);
@@ -50,7 +45,7 @@ const related = (
     : category.articles.filter((a) => a.slug !== article.slug)
 ).slice(0, 4);
 const featured = category.articles.filter((a) => isInApp(a) && a.slug !== article.slug).slice(0, 4);
-const stepLabel = category.slug === 'moving-from' ? 'Country guide' : `Step ${index + 1} of ${category.articles.length}`;
+const stepLabel = category.slug === 'moving-from' ? t('art.country') : t('art.step', { i: index + 1, n: category.articles.length });
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -61,7 +56,7 @@ const structuredData = {
       headline: article.title,
       description: article.description,
       articleSection: category.name,
-      inLanguage: 'en-IE',
+      inLanguage: s.lang,
       wordCount: article.wordCount,
       author: { '@id': ORG_ID },
       publisher: { '@id': ORG_ID },
@@ -89,9 +84,9 @@ const structuredData = {
         url: APP_STORE_URL,
       },
     },
-    breadcrumbs([
-      { name: 'Guides', path: '/guides/' },
-      { name: category.name, path: categoryPath(category) },
+    breadcrumbs(s, [
+      { name: t('nav.guides'), path: s.path('/guides/') },
+      { name: category.name, path: s.categoryPath(category) },
       { name: article.title },
     ]),
   ],
@@ -103,12 +98,12 @@ const structuredData = {
 
   <div class="hero-band px-4 py-10 sm:px-6">
     <div class="mx-auto max-w-[760px]">
-      <nav aria-label="Breadcrumb" class="mb-3 text-[13px] text-white/70">
-        <a href="/" class="text-white/85 no-underline hover:underline">Home</a>
+      <nav aria-label={t('nav.breadcrumb')} class="mb-3 text-[13px] text-white/70">
+        <a href={s.path('/')} class="text-white/85 no-underline hover:underline">{t('nav.home')}</a>
         <span class="px-1.5">/</span>
-        <a href="/guides/" class="text-white/85 no-underline hover:underline">Guides</a>
+        <a href={s.path('/guides/')} class="text-white/85 no-underline hover:underline">{t('nav.guides')}</a>
         <span class="px-1.5">/</span>
-        <a href={categoryPath(category)} class="text-white/85 no-underline hover:underline">{category.name}</a>
+        <a href={s.categoryPath(category)} class="text-white/85 no-underline hover:underline">{category.name}</a>
       </nav>
       <p class="mb-1 text-[12px] font-extrabold uppercase tracking-[0.08em] text-accent-light">
         {category.name} · {stepLabel}
@@ -117,20 +112,19 @@ const structuredData = {
       {
         article.audience.length > 0 && (
           <p class="mb-2 inline-block rounded-full bg-white/15 px-3 py-1 text-[13px] font-bold text-white">
-            For {article.audience.join(', ')}
+            {t('card.for', { audience: article.audience.join(', ') })}
           </p>
         )
       }
       <p class="mt-2 text-[13px] text-white/65">
-        {article.readMinutes} min read · Updated{' '}
-        <time datetime={updated}>{dateLabel(updated)}</time>
+        <a href={s.path('/about/')} rel="author" class="text-white/85">{t('art.by')}</a> · {t('card.minutes', { n: article.readMinutes })} · <time datetime={updated}>{t('art.updated', { date: s.date(updated) })}</time>
       </p>
     </div>
   </div>
 
   <article class="mx-auto max-w-[760px] px-4 pt-9 sm:px-6">
     <div class="prose" set:html={headHtml} />
-    {fadeLast && <div class="prose gate-fade" aria-hidden="true" set:html={tailHtml} />}
+    {fadeLast && <div class="prose gate-fade" set:html={tailHtml} />}
     <!-- The rest of the article. Present in the markup so search engines and
          assistants can read the full guide; hidden from readers, who continue
          in the app. Declared as paywalled in the Article structured data. -->
@@ -142,17 +136,17 @@ const structuredData = {
           wordCount={article.wordCount}
           previewWordCount={article.previewWordCount}
           sections={article.sections}
-          readMinutes={article.readMinutes}
         />
       )
     }
+    <p class="mt-6 border-t border-line pt-4 text-[13px] text-ink-faint">{t('art.disclaimer')}</p>
   </article>
 
-  <nav class="mx-auto mt-8 flex max-w-[760px] flex-wrap justify-between gap-3 px-4 sm:px-6" aria-label="Neighbouring guides">
+  <nav class="mx-auto mt-8 flex max-w-[760px] flex-wrap justify-between gap-3 px-4 sm:px-6" aria-label={t('art.neighbours')}>
     {
       prev ? (
-        <a href={articlePath(category, prev)} class="hair inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-brand-dark no-underline hover:border-brand">
-          <span aria-hidden="true">←</span> {prev.title}
+        <a href={s.articlePath(category, prev)} class="hair inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-brand-dark no-underline hover:border-brand">
+          <span aria-hidden="true" class="inline-block rtl:-scale-x-100">←</span> {prev.title}
         </a>
       ) : (
         <span />
@@ -160,8 +154,8 @@ const structuredData = {
     }
     {
       next && (
-        <a href={articlePath(category, next)} class="hair inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-brand-dark no-underline hover:border-brand">
-          {next.title} <span aria-hidden="true">→</span>
+        <a href={s.articlePath(category, next)} class="hair inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-brand-dark no-underline hover:border-brand">
+          {next.title} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">→</span>
         </a>
       )
     }
@@ -171,10 +165,10 @@ const structuredData = {
     related.length > 0 && (
       <section class="mx-auto max-w-[760px] px-4 pt-10 sm:px-6">
         <h2 class="mb-1 text-[20px] text-brand-dark">
-          {article.regionName ? `More movers from ${article.regionName}` : `More on ${category.name.toLowerCase()}`}
+          {article.regionName ? t('art.moreRegion', { region: article.regionName }) : t('art.more', { section: category.name })}
         </h2>
         <p class="mb-4 text-[14px] text-ink-soft">
-          <a href={categoryPath(category)}>All {category.articles.length} guides in this section</a>
+          <a href={s.categoryPath(category)}>{t('art.all', { n: category.articles.length })}</a>
         </p>
         <ul class="grid list-none gap-3 p-0">
           {related.map((a) => (
@@ -188,7 +182,7 @@ const structuredData = {
   {
     article.region && featured.length > 0 && (
       <section class="mx-auto max-w-[760px] px-4 pt-10 sm:px-6">
-        <h2 class="mb-4 text-[20px] text-brand-dark">In-depth country guides in the app</h2>
+        <h2 class="mb-4 text-[20px] text-brand-dark">{t('art.inDepth')}</h2>
         <ul class="grid list-none gap-3 p-0">
           {featured.map((a) => (
             <ArticleCard category={category} article={a} />
@@ -199,6 +193,6 @@ const structuredData = {
   }
 
   <section class="mx-auto max-w-[1040px] px-4 pt-10 sm:px-6">
-    <AppCTA topic={CATEGORY_TOPIC[category.slug]} placement="article-cta" />
+    <AppCTA topic placement="article-cta" />
   </section>
 </Base>

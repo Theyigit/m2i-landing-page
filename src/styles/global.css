@@ -155,7 +155,7 @@ h2 {
 .prose ul,
 .prose ol {
   margin: 0 0 18px;
-  padding-left: 24px;
+  padding-inline-start: 24px;
 }
 .prose ul {
   list-style: disc;
@@ -182,6 +182,12 @@ h2 {
   padding: 8px 10px;
   vertical-align: top;
 }
+.prose th {
+  border: 1.5px solid var(--color-line);
+  padding: 8px 10px;
+  text-align: start;
+}
+.prose tr:first-child th,
 .prose tr:first-child td {
   background: var(--color-brand-tint);
   font-weight: 700;
@@ -251,4 +257,20 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Language menu: a plain <details>, no script. */
+.lang-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Joined and stacked scripts must not be letter-spaced, and need taller lines. */
+:is(html:lang(ar), html:lang(ur), html:lang(hi)) :is(h1, h2, p, a, span, summary) {
+  letter-spacing: 0 !important;
+}
+:is(html:lang(ar), html:lang(ur), html:lang(hi)) :is(h1, h2) {
+  line-height: 1.4;
+}
+html:lang(ur) .prose {
+  line-height: 2.1;
 }

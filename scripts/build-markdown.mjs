@@ -64,6 +64,7 @@ async function main() {
     const rel = path.relative(DIST, path.dirname(file));           // '' | 'guides/foo'
     if (/^404$/.test(rel)) continue;
     const html = await fs.readFile(file, 'utf8');
+    if (html.includes('http-equiv="refresh"')) continue; // a redirect, not a page
     const urlPath = rel ? `/${rel.split(path.sep).join('/')}/` : '/';
     const out = rel ? path.join(DIST, `${rel}.md`) : path.join(DIST, 'index.md');
     await fs.writeFile(out, htmlToMarkdown(html, SITE ? SITE + urlPath : ''));

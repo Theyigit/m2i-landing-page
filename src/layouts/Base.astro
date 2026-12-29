@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_URL, SITE_NAME, APP_ID, GTAG_IDS, ORG_ID, WEBSITE_ID, SOCIAL } from '../lib/site';
+import { siteFor, barePath, activeLocales, clip, DEFAULT_LOCALE } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -15,12 +16,15 @@ interface Props {
 
 const {
   title,
-  description,
   canonical,
   ogImage = '/images/og-default.png',
   ogType = 'website',
   noindex = false,
 } = Astro.props;
+const description = clip(Astro.props.description, 160);
+const s = siteFor(Astro.url.pathname);
+const bare = barePath(s, Astro.url.pathname);
+const localeUrl = (code: string) => `${SITE_URL}${code === DEFAULT_LOCALE ? '' : `/${code}`}${bare}`;
 const canonicalUrl = canonical || new URL(Astro.url.pathname, SITE_URL).toString();
 const mdHref = Astro.url.pathname === '/' ? '/index.md' : Astro.url.pathname.replace(/\/$/, '') + '.md';
 
@@ -40,7 +44,7 @@ const siteGraph = {
       '@id': WEBSITE_ID,
       name: SITE_NAME,
       url: SITE_URL,
-      inLanguage: 'en-IE',
+      inLanguage: activeLocales.map((l) => l.lang),
       publisher: { '@id': ORG_ID },
     },
   ],
@@ -48,7 +52,7 @@ const siteGraph = {
 ---
 
 <!doctype html>
-<html lang="en-IE">
+<html lang={s.lang} dir={s.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,7 +66,11 @@ const siteGraph = {
           : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
       }
     />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href={canonicalUrl} />
+    {!noindex && activeLocales.map((l) => <link rel="alternate" hreflang={l.hreflang} href={localeUrl(l.code)} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={localeUrl(DEFAULT_LOCALE)} />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <link rel="alternate" type="text/markdown" href={mdHref} title="Markdown version of this page" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -79,7 +87,8 @@ const siteGraph = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:locale" content="en_IE" />
+    <meta property="og:locale" content={s.og} />
+    {!noindex && activeLocales.filter((l) => l.code !== s.code).map((l) => <meta property="og:locale:alternate" content={l.og} />)}
     <meta property="og:url" content={canonicalUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@MovingIreland" />
@@ -131,7 +140,7 @@ const siteGraph = {
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-2 focus:rounded-md focus:bg-brand focus:px-4 focus:py-3 focus:text-white"
     >
-      Skip to content
+      {s.t('nav.skip')}
     </a>
     <Navbar />
     <main id="main">
